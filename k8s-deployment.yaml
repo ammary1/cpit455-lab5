@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sadad-payment-processor
+  labels:
+    app: sadad-payment-processor
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: sadad-payment-processor
+  template:
+    metadata:
+      labels:
+        app: sadad-payment-processor
+    spec:
+      containers:
+        - name: payment-processor
+          image: ghcr.io/example/sadad-processor:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+            limits:
+              cpu: "1"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+---
+# NOTE: In a real deployment, add:
+# - Service object for load balancing
+# - HorizontalPodAutoscaler for auto-scaling based on CPU/QPS

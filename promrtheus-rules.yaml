@@ -1,0 +1,34 @@
+groups:
+  - name: sadad-resilience-rules
+    rules:
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{app="sadad-payment-processor",status=~"5.."}[5m]) >
+          0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High error rate in payment processor"
+          description: "More than 5% of requests are failing in the last 5 minutes."
+
+      - alert: HighLatency
+        expr: histogram_quantile(
+          0.95,
+          sum(rate(http_request_duration_seconds_bucket{app="sadad-payment-processor"}[5m]))
+          by (le)
+        ) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High latency in SADAD payment service"
+          description: "95th percentile latency is above 0.5 seconds."
+
+      - alert: NoPodsAvailable
+        expr: kube_deployment_status_replicas_available{deployment="sadad-payment-processor"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "No available pods for payment processor"
+          description: "All payment processor pods are unavailable."
